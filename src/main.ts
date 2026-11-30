@@ -7,6 +7,7 @@ import writeLine from "./logger.js"; // default import: the name is chosen here,
 import { loadTrades, loadTradesWithZod } from "./load-trades.js";
 import { maxBy, sumBy } from "./utils/collections.js";
 import { Portfolio } from "./portfolio.js";
+import { PriceClient } from "./price-client.js";
 
 function errorMessage(error: unknown): string {
     return error instanceof Error ? error.message : String(error);
@@ -112,6 +113,19 @@ async function main(): Promise<void> {
     const portfolio = Portfolio.fromTrades("Main", validTrades);
     console.log(`   ${portfolio.name}: total value ${portfolio.totalValue.toFixed(2)}`);
     console.log(`   Active trades: ${portfolio.activeTrades.map((trade) => trade.id).join(", ")}`);
+
+    console.log("\n--- PriceClient (cache) ---");
+    const priceClient = new PriceClient(fetchPrice);
+    for (const symbol of ["AAPL", "AAPL", "MSFT"]) {
+        const price = await priceClient.getPrice(symbol);
+        console.log(`   ${symbol}: ${price}`);
+    }
+    console.log(`   Real fetches: ${priceClient.callCount}`); // 2: the second AAPL comes from the cache
+
+    // Dependency injection: same class, fake price source. No network, no delay.
+    const fakeClient = new PriceClient(async () => 999);
+    const fakePrice = await fakeClient.getPrice("ANY");
+    console.log(`   Fake ANY: ${fakePrice} (fetches: ${fakeClient.callCount})`);
 }
 
 main().catch((error: unknown) => {
