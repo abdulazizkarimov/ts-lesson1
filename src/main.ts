@@ -6,6 +6,7 @@ import { fetchPrice, fetchTrade } from "./api.js";
 import writeLine from "./logger.js"; // default import: the name is chosen here, not in logger.ts
 import { loadTrades, loadTradesWithZod } from "./load-trades.js";
 import { maxBy, sumBy } from "./utils/collections.js";
+import { Portfolio } from "./portfolio.js";
 
 function errorMessage(error: unknown): string {
     return error instanceof Error ? error.message : String(error);
@@ -106,6 +107,11 @@ async function main(): Promise<void> {
     console.log("\n--- Trade summaries (Pick) ---");
     const summaries: TradeSummary[] = validTrades.map(({ id, symbol, side }) => ({ id, symbol, side }));
     console.table(summaries);
+
+    console.log("\n--- Portfolio ---");
+    const portfolio = Portfolio.fromTrades("Main", validTrades);
+    console.log(`   ${portfolio.name}: total value ${portfolio.totalValue.toFixed(2)}`);
+    console.log(`   Active trades: ${portfolio.activeTrades.map((trade) => trade.id).join(", ")}`);
 }
 
 main().catch((error: unknown) => {
