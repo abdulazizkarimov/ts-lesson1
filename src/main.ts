@@ -9,6 +9,8 @@ import { loadTrades, loadTradesWithZod } from "./load-trades.js";
 import { maxBy, sumBy } from "./utils/collections.js";
 import { Portfolio } from "./portfolio.js";
 import { PriceClient } from "./price-client.js";
+import { FakePage } from "./fake-page.js";
+import { OrderTicketPage } from "./pages/order-ticket-page.js";
 
 function errorMessage(error: unknown): string {
     return error instanceof Error ? error.message : String(error);
@@ -154,6 +156,21 @@ async function main(): Promise<void> {
         console.log(`   Priciest: ${priciest?.id} -> ${priciest ? calculator.totalCost(priciest).toFixed(2) : "-"}`);
     } catch (error) {
         console.log(`   ${errorMessage(error)}`);
+    }
+
+    console.log("\n--- Page object (OrderTicketPage) ---");
+    const ticket = new OrderTicketPage(new FakePage());
+    await ticket.open();
+
+    const orders = [
+        { symbol: "AAPL", side: "buy", quantity: 10 },  // valid
+        { symbol: "MSFT", side: "sell", quantity: 0 },  // quantity 0
+        { symbol: "", side: "buy", quantity: 5 },       // empty symbol
+    ] as const;
+
+    for (const order of orders) {
+        await ticket.placeOrder(order);
+        console.log(`   ${JSON.stringify(order)} -> ${await ticket.statusText()}`);
     }
 }
 
