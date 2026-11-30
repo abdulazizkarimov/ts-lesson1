@@ -146,6 +146,15 @@ async function main(): Promise<void> {
             console.log(`   - ${problem}`);
         }
     }
+
+    console.log("\n--- Keeping `this` (CommissionCalculator) ---");
+    const calculator = new calc.CommissionCalculator(0.25);
+    try {
+        const priciest = maxBy(validTrades, (t) => calculator.totalCost(t));
+        console.log(`   Priciest: ${priciest?.id} -> ${priciest ? calculator.totalCost(priciest).toFixed(2) : "-"}`);
+    } catch (error) {
+        console.log(`   ${errorMessage(error)}`);
+    }
 }
 
 main().catch((error: unknown) => {

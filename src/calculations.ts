@@ -19,3 +19,12 @@ export function tradeValue(trade: Trade): number {
 export function effectiveCommission(trade: Trade): number {
     return trade.commissionPercent ?? 0.25;
 }
+
+export class CommissionCalculator {
+    constructor(private readonly defaultPercent: number) {}
+
+    totalCost = (trade: Trade): number => {
+        const percent = trade.commissionPercent ?? this.defaultPercent;
+        return trade.quantity * trade.price * (1 + percent / 100);
+    };
+}
