@@ -1,6 +1,7 @@
 import { SIDES, assertIsTrade, type Trade, type TradeSummary } from "./models/index.js";
 import * as calc from "./calculations.js";
-import { validateTrade } from "./business-rules.js";
+import { assertValid, validateTrade } from "./business-rules.js";
+import { TradeValidationError } from "./errors.js";
 import { createTrade, createTrades } from "./data/trades.js";
 import { fetchPrice, fetchTrade } from "./api.js";
 import writeLine from "./logger.js"; // default import: the name is chosen here, not in logger.ts
@@ -126,6 +127,25 @@ async function main(): Promise<void> {
     const fakeClient = new PriceClient(async () => 999);
     const fakePrice = await fakeClient.getPrice("ANY");
     console.log(`   Fake ANY: ${fakePrice} (fetches: ${fakeClient.callCount})`);
+
+    console.log("\n--- Custom error (TradeValidationError) ---");
+    const t4 = trades.find((trade) => trade.id === "T4");
+    if (t4 === undefined) {
+        throw new Error("Sample data has no T4");
+    }
+    try {
+        assertValid(t4);
+        console.log(`   ${t4.id} is valid`);
+    } catch (error) {
+        if (!(error instanceof TradeValidationError)) {
+            throw error; // not ours: let main().catch handle it
+        }
+        // Narrowed: tradeId and problems are typed fields here.
+        console.log(`   Trade ${error.tradeId} failed validation:`);
+        for (const problem of error.problems) {
+            console.log(`   - ${problem}`);
+        }
+    }
 }
 
 main().catch((error: unknown) => {

@@ -1,3 +1,4 @@
+import { TradeValidationError } from "./errors.js";
 import type { Trade } from "./models/index.js";
 
 export function validateTrade(trade: Trade): string[] {
@@ -18,4 +19,11 @@ export function validateTrade(trade: Trade): string[] {
     }
 
     return errors;
+}
+
+export function assertValid(trade: Trade): void {
+    const problems = validateTrade(trade);
+    if (problems.length > 0) {
+        throw new TradeValidationError(trade.id, problems);
+    }
 }
