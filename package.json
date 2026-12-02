@@ -4,13 +4,16 @@
   "description": "",
   "scripts": {
     "build": "tsc",
-    "start": "node dist/main.js"
+    "start": "node dist/main.js",
+    "test": "playwright test",
+    "typecheck": "tsc -p tsconfig.test.json"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.6",
     "typescript": "^7.0.2"
   },
